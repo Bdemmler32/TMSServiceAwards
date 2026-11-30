@@ -211,11 +211,11 @@ main{overflow-y:auto;padding:18px 24px 60px}
             <select id="dpi"><option value="150">150 dpi (screen / email)</option><option value="300" selected>300 dpi (print)</option></select></div>
         </div>
         <div class="btns">
-          <button class="primary" id="btnPdfAll">Download all as PDF</button>
+          <button class="primary" id="btnPdfAll">Download all PDFs (.zip)</button>
           <button class="dark" id="btnImgAll">Download all images (.zip)</button>
           <button id="btnPrint">Print…</button>
         </div>
-        <div class="hint">The PDF has one certificate per 11 × 8.5 in landscape page. “Print…” opens your browser’s print dialog; choosing “Save as PDF” there gives sharp vector text (turn on “Background graphics”).</div>
+        <div class="hint">Each person gets their own 11 × 8.5 in landscape PDF, bundled in one .zip. “Print…” opens your browser’s print dialog; choosing “Save as PDF” there gives sharp vector text (turn on “Background graphics”).</div>
       </div>
     </details>
   </aside>
@@ -223,7 +223,7 @@ main{overflow-y:auto;padding:18px 24px 60px}
   <main>
     <div class="toolbar">
       <div class="count" id="count">0 certificates</div>
-      <button class="primary" id="btnPdfAll2">Download all as PDF</button>
+      <button class="primary" id="btnPdfAll2">Download all PDFs (.zip)</button>
       <button class="dark" id="btnImgAll2">All images (.zip)</button>
       <div class="progress" id="progress"><div></div></div>
     </div>
@@ -792,6 +792,26 @@ function facets(cornerX,cornerY,reach,palette,opMax,seed,stroke){
   return out;
 }
 
+/* isometric cube line art (tumbling blocks), drawn as one path so shared edges don't double up */
+let _cubes=null;
+function cubeLines(){
+  if(_cubes) return _cubes;
+  const s=30, w=s*Math.sqrt(3), hx=w/2;
+  let d="", lf="", rf="";
+  const f=v=>v.toFixed(1);
+  for(let j=-1;j*1.5*s<H+2*s;j++){
+    for(let i=-1;i*w<W+w;i++){
+      const cx=i*w+(j%2?hx:0), cy=j*1.5*s;
+      if(Math.hypot(cx-270,cy-440)>420) continue;
+      const top=[cx,cy-s], ur=[cx+hx,cy-s/2], lr=[cx+hx,cy+s/2], bot=[cx,cy+s], ll=[cx-hx,cy+s/2], ul=[cx-hx,cy-s/2];
+      d+=`M${f(top[0])},${f(top[1])}L${f(ur[0])},${f(ur[1])}L${f(lr[0])},${f(lr[1])}L${f(bot[0])},${f(bot[1])}L${f(ll[0])},${f(ll[1])}L${f(ul[0])},${f(ul[1])}Z`;
+      d+=`M${f(ul[0])},${f(ul[1])}L${f(cx)},${f(cy)}L${f(ur[0])},${f(ur[1])}M${f(cx)},${f(cy)}L${f(bot[0])},${f(bot[1])}`;
+      lf+=`M${f(ul[0])},${f(ul[1])}L${f(cx)},${f(cy)}L${f(bot[0])},${f(bot[1])}L${f(ll[0])},${f(ll[1])}Z`;
+      rf+=`M${f(cx)},${f(cy)}L${f(ur[0])},${f(ur[1])}L${f(lr[0])},${f(lr[1])}L${f(bot[0])},${f(bot[1])}Z`;
+    }
+  }
+  return _cubes={d,lf,rf};
+}
 function backgroundSVG(theme,uid){
   const blues=["#0B5EA8","#1E78C2","#3D93D6","#7DB8E6","#B9DAF3"];
   const border=(c1,c2,bg)=>`<rect x="22" y="22" width="${W-44}" height="${H-44}" fill="none" stroke="${c1}" stroke-width="2"/><rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="${c2}" stroke-width=".8"/>`;
@@ -833,12 +853,15 @@ function backgroundSVG(theme,uid){
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>
     <linearGradient id="cb${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef5fb"/></linearGradient>
     <radialGradient id="cg${uid}" cx="271" cy="410" r="290" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#dcecf9" stop-opacity=".9"/><stop offset="1" stop-color="#dcecf9" stop-opacity="0"/></radialGradient>
-    <pattern id="hex${uid}" width="28" height="48.5" patternUnits="userSpaceOnUse"><path d="M14,0 L28,8.08 L28,24.25 L14,32.33 L0,24.25 L0,8.08Z M14,32.33 L14,48.5" fill="none" stroke="#0B5EA8" stroke-opacity=".07" stroke-width=".8"/></pattern>
-    <radialGradient id="hm${uid}" cx="271" cy="410" r="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="hm${uid}" cx="270" cy="442" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
     <mask id="hmask${uid}"><rect width="${W}" height="${H}" fill="url(#hm${uid})"/></mask></defs>
     <rect width="${W}" height="${H}" fill="url(#cb${uid})"/>
     <circle cx="271" cy="410" r="290" fill="url(#cg${uid})"/>
-    <rect width="${W}" height="${H}" fill="url(#hex${uid})" mask="url(#hmask${uid})"/>
+    <g mask="url(#hmask${uid})">
+      <path d="${cubeLines().lf}" fill="#0B5EA8" fill-opacity=".035"/>
+      <path d="${cubeLines().rf}" fill="#0B5EA8" fill-opacity=".07"/>
+      <path d="${cubeLines().d}" fill="none" stroke="#0B5EA8" stroke-opacity=".16" stroke-width=".9" stroke-linejoin="round"/>
+    </g>
     ${facets(W,0,430,blues,.75,7,"#ffffff")}
     ${facets(0,H,360,blues,.7,19,"#ffffff")}
     ${facets(W,H,150,["#E51937","#ec4a62","#f48a9b"],.45,31,"#ffffff")}
@@ -966,23 +989,30 @@ function setBusy(on,frac){
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),3200); }
 async function ready(){ clearTimeout(renderTimer); if(!$("grid").querySelector(".cert")) renderGrid(); await document.fonts.ready; }
 
+function makePDF(canvas){
+  const pdf=new jspdf.jsPDF({orientation:"landscape",unit:"in",format:[11,8.5],compress:true});
+  pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,11,8.5,undefined,"FAST");
+  return pdf.output("blob");
+}
 async function exportPDF(idx){
   if(busy) return; await ready();
   if(!validate()) return;
-  idx=idx||S.people.map((_,i)=>i);
   setBusy(true,0);
   try{
     const dpi=Number(S.dpi);
-    const pdf=new jspdf.jsPDF({orientation:"landscape",unit:"in",format:[11,8.5],compress:true});
-    for(let k=0;k<idx.length;k++){
-      const c=await toCanvas(idx[k],dpi);
-      if(k>0) pdf.addPage([11,8.5],"landscape");
-      pdf.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,11,8.5,undefined,"FAST");
-      setBusy(true,(k+1)/idx.length);
+    if(idx && idx.length===1){ // single certificate -> one PDF
+      const name=fileBase(S.people[idx[0]])+".pdf";
+      download(makePDF(await toCanvas(idx[0],dpi)),name); toast(`Saved ${name}`);
+    }else{ // everyone -> ZIP of individual PDFs
+      const all=S.people.map((_,i)=>i), zip=new JSZip(), used={};
+      for(let k=0;k<all.length;k++){
+        let n=fileBase(S.people[all[k]]); used[n]=(used[n]||0)+1; if(used[n]>1) n+="-"+used[n];
+        zip.file(n+".pdf",makePDF(await toCanvas(all[k],dpi)));
+        setBusy(true,(k+1)/all.length);
+      }
+      const name=`TMS-Service-Award-PDFs-${S.awardYear}.zip`;
+      download(await zip.generateAsync({type:"blob"}),name); toast(`Saved ${name} (${all.length} PDFs)`);
     }
-    const name=idx.length===1?fileBase(S.people[idx[0]])+".pdf":`TMS-Service-Awards-${S.awardYear}.pdf`;
-    download(pdf.output("blob"),name);
-    toast(`Saved ${name}`);
   }catch(e){ console.error(e); toast("PDF export failed: "+e.message); }
   setBusy(false);
 }
