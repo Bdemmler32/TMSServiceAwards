@@ -73,6 +73,27 @@ main{overflow-y:auto;padding:18px 24px 60px}
 .modal{position:fixed;inset:0;background:rgba(10,18,30,.78);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
 .modal.on{display:flex}
 .modal .frame{box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden}
+.dlg-back{position:fixed;inset:0;background:rgba(10,18,30,.55);display:none;align-items:center;justify-content:center;z-index:70}
+.dlg-back.on{display:flex}
+.dlg{background:#fff;border-radius:14px;width:520px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:22px 24px 20px}
+.dlg h2{margin:0 0 4px;font-size:18px}
+.dlg .sub{color:var(--ui-muted);font-size:13px;margin:0 0 14px}
+.dlg h3{font-size:12px;font-weight:650;color:var(--ui-muted);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.opt{display:flex;align-items:center;gap:10px;border:1px solid var(--ui-line);border-radius:9px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
+.opt:hover{background:#f7f9fb}
+.opt.sel{border-color:var(--tms-red);background:#fff5f6;box-shadow:0 0 0 1px var(--tms-red) inset}
+.opt input{width:auto;margin:0}
+.opt .t{font-weight:600;font-size:13.5px}
+.opt .d{color:var(--ui-muted);font-size:12px}
+.opt .px{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--ui-ink);white-space:nowrap}
+.opt input[type=number]{width:90px;padding:4px 6px}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;margin:0;border:1px solid var(--ui-line);border-radius:8px;padding:8px 10px;text-align:center;cursor:pointer;font-size:13px;color:var(--ui-ink);font-weight:600}
+.seg label small{display:block;font-weight:400;color:var(--ui-muted);font-size:11.5px}
+.seg input{display:none}
+.seg label.sel{border-color:var(--tms-red);background:#fff5f6;box-shadow:0 0 0 1px var(--tms-red) inset}
+.est{margin-top:14px;padding:10px 12px;background:#f4f6f9;border-radius:8px;font-size:13px;color:var(--ui-ink)}
+.dlg .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:60}
 .toast.on{display:block}
 #printRoot{display:none}
@@ -97,7 +118,7 @@ main{overflow-y:auto;padding:18px 24px 60px}
 .cert .ribbon{position:absolute;left:30px;top:584px;width:400px;height:86px}
 .cert .ribbon svg{display:block}
 .cert .divider{position:absolute;left:512px;top:120px;width:2px;height:576px;background:linear-gradient(to bottom,transparent,var(--c-rule) 15%,var(--c-rule) 85%,transparent)}
-.cert .right{position:absolute;left:536px;top:0;width:480px;height:816px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:56px 0 24px}
+.cert .right{position:absolute;left:536px;top:0;width:460px;height:816px;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:56px 0 24px}
 .cert .presented{font-weight:500;font-size:42px;line-height:1;letter-spacing:9px;padding-left:9px;text-transform:uppercase;color:var(--c-muted)}
 .cert .name{margin:18px 0 0;font-weight:700;font-size:112px;line-height:.92;color:var(--c-name);text-transform:uppercase;white-space:nowrap;letter-spacing:1px}
 .cert .name.wrap{white-space:normal}
@@ -194,6 +215,13 @@ main{overflow-y:auto;padding:18px 24px 60px}
           <option value="bronze">Always bronze</option>
           <option value="platinum">Always platinum</option>
         </select>
+        <label for="split">Divider position <span id="splitVal" style="color:var(--ui-ink)"></span></label>
+        <input type="range" id="split" min="430" max="620" step="2" style="width:100%">
+        <div class="hint">Drag left to give the name and message more room; drag right to enlarge the wreath side.</div>
+        <label for="rmargin">Right margin <span id="rmarginVal" style="color:var(--ui-ink)"></span></label>
+        <input type="range" id="rmargin" min="10" max="120" step="2" style="width:100%">
+        <div class="hint">Space between the text and the right edge of the frame.</div>
+        <div class="btns"><button id="btnResetLayout">Reset layout</button></div>
         <label>Replace logo (optional)</label>
         <input type="file" id="logoFile" accept="image/png,image/svg+xml,image/jpeg,image/webp">
         <div class="logo-prev" id="logoPrev"></div>
@@ -204,12 +232,9 @@ main{overflow-y:auto;padding:18px 24px 60px}
     <details open>
       <summary>5 · Export</summary>
       <div class="sec">
-        <div class="row">
-          <div><label for="fmt">Image format</label>
-            <select id="fmt"><option value="png">PNG</option><option value="jpg">JPG</option></select></div>
-          <div><label for="dpi">Resolution</label>
-            <select id="dpi"><option value="150">150 dpi (screen / email)</option><option value="300" selected>300 dpi (print)</option></select></div>
-        </div>
+        <label for="dpi">PDF quality</label>
+        <select id="dpi"><option value="150">150 dpi (smaller files, email)</option><option value="300" selected>300 dpi (print)</option></select>
+        <div class="hint">Image size and format are chosen in a pop-up each time you download images.</div>
         <div class="btns">
           <button class="primary" id="btnPdfAll">Download all PDFs (.zip)</button>
           <button class="dark" id="btnImgAll">Download all images (.zip)</button>
@@ -233,6 +258,25 @@ main{overflow-y:auto;padding:18px 24px 60px}
   </main>
 </div>
 <div class="modal" id="modal"><div class="frame" id="modalFrame"></div></div>
+<div class="dlg-back" id="imgDlg"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="imgDlgTitle">
+  <h2 id="imgDlgTitle">Image size</h2>
+  <p class="sub" id="imgDlgSub">Every image keeps the certificate’s 11 × 8.5 shape.</p>
+  <h3>Size</h3>
+  <div id="sizeOpts"></div>
+  <h3>Format</h3>
+  <div class="seg" id="fmtOpts">
+    <label data-v="jpg"><input type="radio" name="imgfmt" value="jpg">JPG<small>Smallest · best for web &amp; email</small></label>
+    <label data-v="webp"><input type="radio" name="imgfmt" value="webp">WebP<small>Smaller still · modern web</small></label>
+    <label data-v="png"><input type="radio" name="imgfmt" value="png">PNG<small>Lossless · largest</small></label>
+  </div>
+  <div id="qualBox">
+    <h3>Quality <span id="qualVal" style="text-transform:none;letter-spacing:0;color:var(--ui-ink)"></span></h3>
+    <input type="range" id="qual" min="60" max="95" step="1" style="width:100%">
+    <div class="hint">80–85 looks identical to the original on screen at a fraction of the size.</div>
+  </div>
+  <div class="est" id="est">Estimating file size…</div>
+  <div class="actions"><button id="dlgCancel">Cancel</button><button class="primary" id="dlgOk">Download</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div id="printRoot"></div>
 
@@ -646,13 +690,14 @@ const DEFAULT_STATE={
   people:[],
   depDate:"", awardYear:new Date().getFullYear(), showDeposit:true, showFoot:true,
   text:Object.assign({},DEFAULT_TEXT),
-  theme:"crystal", metal:"gold", logo:null, fmt:"png", dpi:"300"
+  theme:"crystal", metal:"gold", logo:null, split:496, rmargin:56, fmt:"jpg", imgW:1200, imgQ:82, dpi:"300"
 };
 let S;
 try{ const raw=localStorage.getItem(STORE); S=raw?Object.assign({},DEFAULT_STATE,JSON.parse(raw)):null; }catch(e){ S=null; }
 if(!S) S=JSON.parse(JSON.stringify(DEFAULT_STATE));
 S.text=Object.assign({},DEFAULT_TEXT,S.text||{});
 S.awardYear=new Date().getFullYear(); // always the current year when opened
+if(!["jpg","png","webp"].includes(S.fmt)) S.fmt="jpg"; if(!S.imgW) S.imgW=1200; if(!S.split) S.split=496; if(S.rmargin==null) S.rmargin=56; if(!S.imgQ) S.imgQ=82;
 if(S.theme==="navy") S.theme="black";
 function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
 
@@ -872,20 +917,29 @@ function backgroundSVG(theme,uid){
 
 /* ---------- certificate ---------- */
 function logoSrc(){ return S.logo || (S.theme==="black"?LOGO_WHITE:LOGO_RED); }
+function layout(){
+  const split=Number(S.split)||496, rm=Number(S.rmargin)||0, frame=30;
+  const avail=split-frame-24;                 // room for the 460px-wide wreath column
+  const s=Math.max(0.78,Math.min(1.06,avail/460));
+  const cx=(frame+split)/2+2;
+  const rx=split+28, rw=Math.max(240,(W-frame-rm)-rx);
+  return {split, rx, rw, left:`left:${(cx-230).toFixed(1)}px;transform:scale(${s.toFixed(3)});transform-origin:50% 46%`};
+}
 function certHTML(p,uid){
+  const L=layout();
   const yrs=String(p.years||"");
   _curNum=yrs;
   let ribbon=fill(S.text.ribbon,p);
   if(Number(yrs)===1) ribbon=ribbon.replace(/\bYears\b/,"Year").replace(/\bYEARS\b/,"YEAR");
   const html=`<div class="cert t-${S.theme}" data-uid="${uid}">
     <div class="bg">${backgroundSVG(S.theme,uid)}</div>
-    <div class="left">
+    <div class="left" style="${L.left}">
       <div class="brand"><img class="logo-img" src="${logoSrc()}" alt="TMS"><div class="award-lbl bebas">${fill(S.text.award,p)}</div></div>
       <div class="wreath">${wreathSVG(metalFor(p.years),uid)}</div>
       ${ribbon.trim()?`<div class="ribbon">${ribbonSVG(ribbon,uid)}</div>`:""}
     </div>
-    <div class="divider"></div>
-    <div class="right">
+    <div class="divider" style="left:${L.split}px"></div>
+    <div class="right" style="left:${L.rx}px;width:${L.rw}px">
       <div class="presented bebas">${fill(S.text.presented,p)}</div>
       <div class="name bebas">${esc(p.name)}</div>
       <div class="orn"><span></span><i></i><span></span></div>
@@ -982,7 +1036,6 @@ function download(blob,name){
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
-function canvasBlob(c,fmt){ return new Promise(r=>c.toBlob(r,fmt==="jpg"?"image/jpeg":"image/png",0.93)); }
 let busy=false;
 function setBusy(on,frac){
   busy=on; document.querySelectorAll("#btnPdfAll,#btnPdfAll2,#btnImgAll,#btnImgAll2,#btnBothAll,#btnBothAll2").forEach(b=>b.disabled=on);
@@ -991,6 +1044,72 @@ function setBusy(on,frac){
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),3200); }
 async function ready(){ clearTimeout(renderTimer); if(!$("grid").querySelector(".cert")) renderGrid(); await document.fonts.ready; }
 
+const SIZES=[
+  {w:640,  t:"Small",      d:"Thumbnails, social posts, intranet tiles"},
+  {w:1200, t:"Web",        d:"Recommended for email and web pages"},
+  {w:1600, t:"Large web",  d:"Sharp on high-resolution laptop screens"},
+  {w:1920, t:"Full HD",    d:"Presentations and large monitors"},
+  {w:3300, t:"Print",      d:"300 dpi at 11 × 8.5 in (large files)"}
+];
+const hFor=w=>Math.round(w*H/W);
+function fmtBytes(b){ return b<1024*1024?Math.round(b/1024)+" KB":(b/1024/1024).toFixed(1)+" MB"; }
+async function toCanvasW(i,width){
+  const node=certNode(i); const css=await getFontCSS(node);
+  return htmlToImage.toCanvas(node,{width:W,height:H,pixelRatio:width/W,fontEmbedCSS:css,backgroundColor:"#ffffff",cacheBust:false});
+}
+function imgBlob(c){
+  const type=S.fmt==="png"?"image/png":S.fmt==="webp"?"image/webp":"image/jpeg";
+  return new Promise(r=>c.toBlob(r,type,S.imgQ/100));
+}
+/* pop-up: resolves true (download) or false (cancel) */
+function askImageOptions(count){
+  return new Promise(resolve=>{
+    const back=$("imgDlg"), box=$("sizeOpts");
+    $("imgDlgSub").textContent=`${count===1?"1 image":count+" images"} · every image keeps the certificate’s 11 × 8.5 shape.`;
+    const isPreset=SIZES.some(s=>s.w===Number(S.imgW));
+    box.innerHTML=SIZES.map(s=>`<label class="opt" data-w="${s.w}"><input type="radio" name="imgsize" value="${s.w}"><div><div class="t">${s.t}${s.w===1200?' <span style="color:var(--tms-red);font-weight:600;font-size:11.5px">RECOMMENDED</span>':""}</div><div class="d">${s.d}</div></div><span class="px">${s.w} × ${hFor(s.w)} px</span></label>`).join("")+
+      `<label class="opt" data-w="custom"><input type="radio" name="imgsize" value="custom"><div><div class="t">Custom width</div><div class="d">Height is calculated automatically</div></div><span class="px"><input type="number" id="customW" min="200" max="6000" step="10" value="${isPreset?1000:S.imgW}"> px × <span id="customH"></span></span></label>`;
+    const cw=$("customW");
+    const curW=()=>{ const v=box.querySelector('input[name=imgsize]:checked').value; return v==="custom"?Math.max(200,Math.min(6000,Number(cw.value)||1000)):Number(v); };
+    const paint=()=>{
+      box.querySelectorAll(".opt").forEach(o=>o.classList.toggle("sel",o.querySelector("input").checked));
+      $("fmtOpts").querySelectorAll("label").forEach(l=>l.classList.toggle("sel",l.dataset.v===S.fmt));
+      $("qualBox").style.display=S.fmt==="png"?"none":"block";
+      $("qualVal").textContent=S.imgQ;
+      $("customH").textContent=hFor(Number(cw.value)||0);
+    };
+    let estT=null, estSeq=0;
+    const estimate=()=>{
+      clearTimeout(estT); const seq=++estSeq;
+      $("est").textContent="Estimating file size…";
+      estT=setTimeout(async()=>{
+        try{
+          const w=curW(); const c=await toCanvasW(0,w); const b=await imgBlob(c);
+          if(seq!==estSeq) return;
+          $("est").innerHTML=`About <b>${fmtBytes(b.size)}</b> per image at ${w} × ${hFor(w)} px`+(count>1?` · roughly <b>${fmtBytes(b.size*count)}</b> for all ${count}`:"");
+        }catch(e){ $("est").textContent=""; }
+      },350);
+    };
+    const pickSize=()=>{ paint(); estimate(); };
+    const sel=box.querySelector(`input[value="${isPreset?S.imgW:"custom"}"]`)||box.querySelector('input[value="1200"]');
+    sel.checked=true;
+    box.querySelectorAll('input[name=imgsize]').forEach(r=>r.addEventListener("change",pickSize));
+    cw.addEventListener("focus",()=>{ box.querySelector('input[value=custom]').checked=true; pickSize(); });
+    cw.addEventListener("input",pickSize);
+    $("fmtOpts").querySelectorAll("input").forEach(r=>{ r.checked=r.value===S.fmt; r.onchange=()=>{ S.fmt=r.value; paint(); estimate(); }; });
+    $("qual").value=S.imgQ; $("qual").oninput=()=>{ S.imgQ=Number($("qual").value); paint(); estimate(); };
+    paint(); estimate();
+    const close=ok=>{
+      clearTimeout(estT); estSeq++; back.classList.remove("on"); document.removeEventListener("keydown",key);
+      if(ok){ S.imgW=curW(); } save(); resolve(ok);
+    };
+    const key=e=>{ if(e.key==="Escape") close(false); if(e.key==="Enter" && e.target.tagName!=="BUTTON") close(true); };
+    $("dlgOk").onclick=()=>close(true); $("dlgCancel").onclick=()=>close(false);
+    back.onclick=e=>{ if(e.target===back) close(false); };
+    document.addEventListener("keydown",key);
+    back.classList.add("on"); $("dlgOk").focus();
+  });
+}
 function makePDF(canvas){
   const pdf=new jspdf.jsPDF({orientation:"landscape",unit:"in",format:[11,8.5],compress:true});
   pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,11,8.5,undefined,"FAST");
@@ -1019,22 +1138,24 @@ async function exportPDF(idx){
   setBusy(false);
 }
 async function exportOneImage(i){
-  if(busy) return; await ready(); if(!validate()) return; setBusy(true,.3);
-  try{ const c=await toCanvas(i,Number(S.dpi)); const name=fileBase(S.people[i])+"."+S.fmt; download(await canvasBlob(c,S.fmt),name); toast("Saved "+name); }
+  if(busy) return; await ready(); if(!validate()) return;
+  if(!await askImageOptions(1)) return;
+  setBusy(true,.3);
+  try{ const c=await toCanvasW(i,S.imgW); const name=fileBase(S.people[i])+"."+S.fmt; download(await imgBlob(c),name); toast("Saved "+name); }
   catch(e){ console.error(e); toast("Image export failed: "+e.message); }
   setBusy(false);
 }
 async function exportBoth(){
   if(busy) return; await ready();
   if(!validate()) return;
+  if(!await askImageOptions(S.people.length)) return;
   setBusy(true,0);
   try{
     const zip=new JSZip(), used={}, dpi=Number(S.dpi);
     for(let i=0;i<S.people.length;i++){
-      const c=await toCanvas(i,dpi); // render once, use for both files
       let n=fileBase(S.people[i]); used[n]=(used[n]||0)+1; if(used[n]>1) n+="-"+used[n];
-      zip.file(n+".pdf",makePDF(c));
-      zip.file(n+"."+S.fmt,await canvasBlob(c,S.fmt));
+      zip.file(n+".pdf",makePDF(await toCanvas(i,dpi)));
+      zip.file(n+"."+S.fmt,await imgBlob(await toCanvasW(i,S.imgW)));
       setBusy(true,(i+1)/S.people.length);
     }
     const name=`TMS-Service-Award-PDFs-and-Images-${S.awardYear}.zip`;
@@ -1045,17 +1166,17 @@ async function exportBoth(){
 async function exportAllImages(){
   if(busy) return; await ready();
   if(!validate()) return;
+  if(!await askImageOptions(S.people.length)) return;
   setBusy(true,0);
   try{
     const zip=new JSZip(), used={};
     for(let i=0;i<S.people.length;i++){
-      const c=await toCanvas(i,Number(S.dpi));
       let n=fileBase(S.people[i]); used[n]=(used[n]||0)+1; if(used[n]>1) n+="-"+used[n];
-      zip.file(n+"."+S.fmt,await canvasBlob(c,S.fmt));
+      zip.file(n+"."+S.fmt,await imgBlob(await toCanvasW(i,S.imgW)));
       setBusy(true,(i+1)/S.people.length);
     }
-    const blob=await zip.generateAsync({type:"blob"});
-    download(blob,`TMS-Service-Award-Images-${S.awardYear}.zip`); toast("Saved image ZIP");
+    const name=`TMS-Service-Award-Images-${S.awardYear}.zip`;
+    download(await zip.generateAsync({type:"blob"}),name); toast(`Saved ${name}`);
   }catch(e){ console.error(e); toast("Image export failed: "+e.message); }
   setBusy(false);
 }
@@ -1080,7 +1201,10 @@ bindInput("showDeposit","showDeposit");
 bindInput("showFoot","showFoot");
 bindInput("theme","theme");
 bindInput("metal","metal");
-bindInput("fmt","fmt",null,()=>{});
+function paintLayout(){ $("split").value=S.split; $("rmargin").value=S.rmargin; $("splitVal").textContent=`${(S.split/96).toFixed(2)} in from left`; $("rmarginVal").textContent=`${(S.rmargin/96).toFixed(2)} in`; }
+["split","rmargin"].forEach(id=>$(id).addEventListener("input",()=>{ S[id]=Number($(id).value); paintLayout(); save(); scheduleRender(); }));
+$("btnResetLayout").addEventListener("click",()=>{ S.split=496; S.rmargin=56; paintLayout(); save(); scheduleRender(); });
+paintLayout();
 bindInput("dpi","dpi",null,()=>{});
 const textMap={tAward:"award",tRibbon:"ribbon",tPresented:"presented",tMsg:"msg",tDeposit:"deposit",tFoot:"foot"};
 function loadText(){ Object.entries(textMap).forEach(([id,k])=>{ $(id).value=S.text[k]; }); }
@@ -1105,7 +1229,7 @@ $("logoFile").addEventListener("change",e=>{
 function syncInputs(){
   $("depDate").value=S.depDate||""; $("awardYear").value=S.awardYear;
   $("showDeposit").checked=!!S.showDeposit; $("showFoot").checked=!!S.showFoot;
-  $("theme").value=S.theme; $("metal").value=S.metal; $("fmt").value=S.fmt; $("dpi").value=S.dpi;
+  $("theme").value=S.theme; $("metal").value=S.metal; paintLayout(); $("dpi").value=S.dpi;
   loadText(); renderPeople(); renderLogoPrev(); scheduleRender();
 }
 $("btnSaveJson").addEventListener("click",()=>{
@@ -1113,7 +1237,7 @@ $("btnSaveJson").addEventListener("click",()=>{
     type:"tms-service-awards", version:1, savedAt:new Date().toISOString(),
     awardYear:Number(S.awardYear)||S.awardYear, depositDate:S.depDate||"",
     showDepositLine:!!S.showDeposit, showFooter:!!S.showFoot,
-    design:{theme:S.theme, wreath:S.metal},
+    design:{theme:S.theme, wreath:S.metal, dividerPosition:S.split, rightMargin:S.rmargin},
     wording:Object.assign({},S.text),
     recipients:S.people.map(p=>({name:p.name, years:p.years, amount:p.amount}))
   };
@@ -1139,6 +1263,8 @@ $("loadJson").addEventListener("change",e=>{
       if(["crystal","radiant","black"].includes(d.design.theme)) S.theme=d.design.theme;
       else if(d.design.theme==="navy") S.theme="black";
       if(["auto","gold","silver","bronze","platinum"].includes(d.design.wreath)) S.metal=d.design.wreath;
+      if(Number(d.design.dividerPosition)>=430&&Number(d.design.dividerPosition)<=620) S.split=Number(d.design.dividerPosition);
+      if(Number(d.design.rightMargin)>=10&&Number(d.design.rightMargin)<=120) S.rmargin=Number(d.design.rightMargin);
       S.logo=typeof d.design.customLogo==="string"&&d.design.customLogo.startsWith("data:image/")?d.design.customLogo:null;
     }
     if(d.wording) S.text=Object.assign({},DEFAULT_TEXT,d.wording);
