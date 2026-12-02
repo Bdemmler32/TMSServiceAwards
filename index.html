@@ -255,8 +255,8 @@ main{overflow-y:auto;padding:18px 24px 60px}
       <div class="sec">
         <label for="emSend">Send button opens</label>
         <select id="emSend">
-          <option value="copy">New email + copied certificate (works with every Outlook)</option>
-          <option value="eml">Ready-made draft with certificate inside (classic Outlook, Apple Mail)</option>
+          <option value="eml">Ready-made draft with the certificate already inside</option>
+          <option value="copy">New email + copied certificate to paste (works with every Outlook)</option>
         </select>
         <div class="hint" id="emSendHint"></div>
         <div class="row">
@@ -755,7 +755,8 @@ try{ const raw=localStorage.getItem(STORE); S=raw?Object.assign({},DEFAULT_STATE
 if(!S) S=JSON.parse(JSON.stringify(DEFAULT_STATE));
 S.text=Object.assign({},DEFAULT_TEXT,S.text||{});
 S.awardYear=new Date().getFullYear(); // always the current year when opened
-if(!["jpg","png","webp"].includes(S.fmt)) S.fmt="jpg"; S.email=Object.assign({domain:"tms.org",method:"copy",imgW:800},DEFAULT_EMAIL,S.email||{});
+if(!["jpg","png","webp"].includes(S.fmt)) S.fmt="jpg"; S.email=Object.assign({domain:"tms.org",method:"eml",imgW:800},DEFAULT_EMAIL,S.email||{});
+if(S.emailDefaults!==2){ S.email.method="eml"; S.emailDefaults=2; }
 S.people=(S.people||[]).filter(p=>!p._sample);
 if(!S.imgW) S.imgW=1200; if(!S.split) S.split=496; if(S.rmargin==null) S.rmargin=56; if(!S.imgQ) S.imgQ=82;
 if(S.theme==="navy") S.theme="black";
@@ -1419,7 +1420,7 @@ function paintEmail(){
   $("emSubject").value=S.email.subject; $("emBody").value=S.email.body;
   $("btnAllDrafts").style.display=S.email.method==="eml"?"":"none";
   $("emSendHint").innerHTML=S.email.method==="eml"
-    ? "Send downloads an email file with the certificate already inside. Open it and Outlook shows a draft ready to send. If it opens as a read-only message instead, switch back to the first option."
+    ? "Send downloads an email file with the address, subject, message and certificate already in it. Open the file and it appears as a draft in Outlook, ready to send. If your Outlook opens it as a read-only message instead, choose the second option."
     : "Send copies the certificate and opens a new email in your default mail program with the address, subject and message filled in. Paste the certificate where the message says, then send.";
 }
 $("emSend").addEventListener("change",()=>{ S.email.method=$("emSend").value; save(); paintEmail(); });
@@ -1511,8 +1512,8 @@ const TOUR=[
   {sel:"#secWording",side:"right",title:"Adjust the wording (optional)",text:`<p>Every line on the certificate can be edited. Placeholders like <b>{amount}</b> and <b>{date}</b> fill in for each person.</p>`},
   {sel:"#secDesign",side:"right",title:"Choose the look",text:`<ul><li><b>Background:</b> Crystal, Radiant, or Black &amp; gold</li><li><b>Wreath finish:</b> gold by default</li><li><b>Divider and margin sliders:</b> give the text more room</li></ul>`},
   {sel:"#grid .card",side:"right",title:"Preview every certificate",text:`<p>Each person gets a live preview. Click one to see it full size. If a card says <b>incomplete</b>, something is missing in the list.</p>`},
-  {sel:"#grid .card .meta",side:"right",pad:4,title:"Download or send one person’s certificate",text:`<ul><li><b>PDF</b>: an 11 × 8.5 in PDF</li><li><b>Image</b>: pick a web-friendly size</li><li><b>Send</b>: opens an email to that person, ready to go. It turns into <b>Sent ✓</b> so you can track who’s done.</li></ul>`},
-  {sel:"#secEmail",side:"right",title:"Email settings",text:`<p>By default, <b>Send</b> copies the certificate and opens a new email with the address, subject and message filled in. Paste the certificate into the marked line and send. This works with every version of Outlook.</p><p style="margin-top:8px">On classic Outlook you can switch to ready-made drafts that already contain the certificate. The subject and message are shared by everyone and saved with the year.</p>`},
+  {sel:"#grid .card .meta",side:"right",pad:4,title:"Download or send one person’s certificate",text:`<ul><li><b>PDF</b>: an 11 × 8.5 in PDF</li><li><b>Image</b>: pick a web-friendly size</li><li><b>Send</b>: creates that person’s email with the certificate already inside. It turns into <b>Sent ✓</b> so you can track who’s done.</li></ul>`},
+  {sel:"#secEmail",side:"right",title:"Email settings",text:`<p><b>Send</b> downloads a ready-made email with the address, subject, message and certificate already in it. Open the file, review the draft in Outlook, and click Send.</p><p style="margin-top:8px">If your Outlook opens it as a read-only message, switch to the second option: it opens a new email and copies the certificate for you to paste. The subject and message are shared by everyone and saved with the year.</p>`},
   {sel:".toolbar",side:"bottom",pad:2,title:"Download everything at once",text:`<ul><li><b>Download all PDFs</b>: one PDF per person, in a .zip</li><li><b>All images</b>: you choose size and format first</li><li><b>PDFs + images</b>: both for each person</li></ul>`},
   {sel:"#btnSaveJson",side:"right",pad:6,title:"Finish by saving the year",text:`<p>When you’re done, click <b>Save year (.json)</b> and keep the file somewhere shared. Next year, open it and you’re most of the way there.</p><p style="margin-top:8px">That’s it! 🎉</p>`}
 ];
